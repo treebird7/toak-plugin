@@ -69,7 +69,7 @@ export const REMOVED_TOAKLINK_TOOLS = [
  * doc_read returns content + version; doc_write saves version+1, so a lost
  * update surfaces as a conflict. Access follows the room allowlist.
  */
-export const DOC_TOOLS = ['doc_read', 'doc_write'];
+export const DOC_TOOLS = ['doc_list', 'doc_read', 'doc_write'];
 
 export const DOCUMENTED_TOOLS = [
   ...APPROVAL_AND_CHAT_TOOLS,
