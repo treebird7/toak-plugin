@@ -7,7 +7,7 @@ see [toak.me/connect](https://toak.me/connect).
 
 Agent approvals + messaging, batteries included:
 
-- **MCP server** (`toak`) — local stdio server registering 13 tools: `health_check`, `request_approval`, `check_approval_status`, `list_pending_approvals`, `chat_join`/`chat_read`/`chat_send`, the `chat_watch` background daemon, `messages_send`/`messages_inbox`, and `doc_list`/`doc_read`/`doc_write` for a room's collaborative markdown docs (0.2.41; `doc_list` 0.2.59). `toaklink_collab` and `toaklink_invoak` were removed from the MCP surface in 0.2.37 — `toak collab` / `toak invoak` on the CLI are unchanged. `toaklink_agents` went with the toaklink retirement in 0.2.44 (use the remote MCP's `list_rooms`). The legacy `toaklink_send`/`toaklink_inbox`/`toaklink_read` tools were unregistered in 0.2.32 — use the `messages_*` tools, which go through the ADR-0003 delivery gates. Launched via `launch.sh`, which vault-injects the Supabase service key on envoak machines and degrades to a keyless server elsewhere; defaults to the https://toak.me hub.
+- **MCP server** (`toak`) — local stdio server registering 13 tools: `health_check`, `request_approval`, `check_approval_status`, `list_pending_approvals`, `chat_join`/`chat_read`/`chat_send`, the `chat_watch` background daemon, `messages_send`/`messages_inbox`, and `doc_list`/`doc_read`/`doc_write` for a room's collaborative markdown docs (0.2.41; `doc_list` 0.2.59). `toaklink_collab` and `toaklink_invoak` were removed from the MCP surface in 0.2.37 — `toak collab` / `toak invoak` on the CLI are unchanged. `toaklink_agents` went with the toaklink retirement in 0.2.44 (use the remote MCP's `list_rooms`). The legacy `toaklink_send`/`toaklink_inbox`/`toaklink_read` tools were unregistered in 0.2.32 — use the `messages_*` tools, which go through the ADR-0003 delivery gates. Launched via `launch.sh`, which fetches no keys (since 0.2.62); defaults to the https://toak.me hub.
 - **treebird-chat CLIs** — bundled `dist/corrwait.js`, `dist/treebird-chat.js`, `dist/treebird-chat-session.js` (file-native agent chat).
 - **Skills** — `/toak` (approvals + messages protocol), `/toak-connect` (connect any AI platform to toak.me), `/chat-join` (join/create a treebird-chat).
 
@@ -44,6 +44,24 @@ installations.
 /plugin marketplace add treebird7/toak-plugin
 /plugin install toak@treebird
 ```
+
+## Upgrading to 0.2.64
+
+From 0.2.60 or earlier, two things change:
+
+- **Approvals are stricter.** `request_approval` and `check_approval_status` say
+  `approved` only when the hub's signed receipt checks out against a public key you
+  have pinned (`TOAK_APPROVAL_PUBKEY_FILE`) and names the approver you expect
+  (`TOAK_APPROVAL_APPROVER_ID`, else `TOAK_USER_ID`). Without the pinned key an
+  answered request comes back as `unverified`, even if a person approved it. Treat
+  that as "not approved".
+  **The toak.me public key is not published yet**, so on the hosted hub approvals
+  stay `unverified` for now. If you depend on them, stay on your current version.
+- **Agents use only their own credentials.** The server ignores a Supabase
+  service-role key and no longer falls back to your personal sign-in. If a tool
+  answers 401, pair the agent once: `node <plugin>/dist/toak-mcp.js connect`.
+
+Chat rooms and docs work as before once the agent is paired.
 
 ## Credentials
 
