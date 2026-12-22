@@ -94,55 +94,30 @@ describe('launch.sh — graceful degradation', () => {
     assert.equal(env.TOAK_API_URL, '__UNSET__');
   });
 
-  test('an unreachable vault still starts the server, with the documented warning', async () => {
-    const { env, stderr } = await launchWithStubNode({
+  // 0.2.62 (tk-swovok): the launcher used to fetch a service-role key from the
+  // vault, which put a key that bypasses row-level security into every agent's
+  // environment. A WORKING vault is the case that matters: with a broken one the
+  // key is absent whether or not the fetch is still there.
+  test('a working vault is never asked for a Supabase service key', async () => {
+    const { env, argv, stderr } = await launchWithStubNode({
       TOAK_ENV_FILE: envFile(''),
-      ...NO_VAULT,
-    });
-    // Assert what the warning must TELL you, not its exact prose: the
-    // coordinate it tried (so you can fix the right thing), that the server
-    // started anyway, and which tools are dark. Pinning the sentence made this
-    // test fail on a deliberate message improvement (toak#260) while the
-    // behaviour was unchanged.
-    // The coordinate here is toak/SUPABASE_SERVICE_KEY, NOT the old
-    // supabase_runtime/SUPABASE_RUNTIME_SERVICE_KEY: that named a vault project
-    // which does not exist, so the fetch always failed and every server started
-    // keyless (toak#279). This test previously asserted the broken value, which
-    // meant CI stayed green precisely because the launcher was wrong.
-    assert.match(stderr, /toak\/SUPABASE_SERVICE_KEY/);
-    assert.match(stderr, /WITHOUT a Supabase key/);
-    assert.match(stderr, /chat_send/);
-    assert.equal(env.TOAK_SUPABASE_SERVICE_KEY, '__UNSET__');
-  });
-
-  test('the vault coordinate is overridable, and the warning names the one it tried', async () => {
-    const { stderr } = await launchWithStubNode({
-      TOAK_ENV_FILE: envFile(''),
-      ...NO_VAULT,
+      ENVOAK_BIN: FAKE_ENVOAK,
       TOAK_VAULT_PROJECT: 'other_project',
       TOAK_VAULT_SECRET: 'OTHER_SECRET',
     });
-    // An installer outside the flock has no vault at Treebird's layout. If the
-    // override silently fell back to the default, the warning would send them
-    // to a coordinate they never configured.
-    assert.match(stderr, /other_project\/OTHER_SECRET/);
-    // Must name the CURRENT default, not the retired one. Left as
-    // /supabase_runtime/ this assertion became vacuous the moment the default
-    // changed — nothing emits that string any more, so it passed without
-    // testing the fallback it exists to rule out.
-    assert.doesNotMatch(stderr, /toak\/SUPABASE_SERVICE_KEY/);
+    assert.deepEqual(argv, ['serve']);
+    assert.equal(env.TOAK_SUPABASE_SERVICE_KEY, '__UNSET__');
+    assert.doesNotMatch(stderr, /vault|SERVICE_KEY/i);
   });
 
-  test('a working vault injects the Supabase service key and warns nothing', async () => {
-    const { env, stderr } = await launchWithStubNode({
-      TOAK_ENV_FILE: envFile(''),
-      ENVOAK_BIN: FAKE_ENVOAK,
-    });
-    assert.equal(env.TOAK_SUPABASE_SERVICE_KEY, 'vault-injected-service-key');
-    assert.doesNotMatch(stderr, /could not read/);
+  test('no vault at all starts the server without a warning', async () => {
+    const { env, argv, stderr } = await launchWithStubNode({ TOAK_ENV_FILE: envFile(''), ...NO_VAULT });
+    assert.deepEqual(argv, ['serve']);
+    assert.equal(env.TOAK_SUPABASE_SERVICE_KEY, '__UNSET__');
+    assert.doesNotMatch(stderr, /vault|SERVICE_KEY/i);
   });
 
-  test('an already-set service key is not overwritten by the vault', async () => {
+  test('an already-set key reaches the server untouched (the server decides whether to refuse it)', async () => {
     const { env } = await launchWithStubNode({
       TOAK_ENV_FILE: envFile(''),
       TOAK_SUPABASE_SERVICE_KEY: 'preset-key',

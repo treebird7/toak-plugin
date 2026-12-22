@@ -89,7 +89,7 @@ ones so cached knowledge doesn't steer you wrong.
 
 | Tool | Params | Notes |
 |------|--------|-------|
-| `request_approval` | `action` (req), `context` (req), `urgency` `low\|normal\|high` (default `normal`), `timeout_minutes` (default 60), `options` (default `["approve","reject"]`) | Blocks until a human decides. Note it's **`context`** not `reason`, and **`urgency`** not `risk_level`. |
+| `request_approval` | `action` (req), `context` (req), `urgency` `low\|normal\|high` (default `normal`), `timeout_minutes` (default 60), `options` (default `["approve","reject"]`) | Blocks until a human decides. Note it's **`context`** not `reason`, and **`urgency`** not `risk_level`. Only `status: "approved"` is an approval (receipt verified against `TOAK_APPROVAL_PUBKEY_FILE`); `"unverified"` means answered without a valid receipt — do **not** proceed. |
 | `check_approval_status` | `request_id` (req) | Poll a pending request. |
 | `list_pending_approvals` | none | Requests awaiting a decision. |
 
@@ -177,7 +177,13 @@ No credential resolves → `503` (fails closed).
 - `toak login` — Supabase **email-OTP** (not the device flow). Saves
   `{access_token, refresh_token, expires_at, user_id, email}` to
   `~/.toak/session.json` (mode 0600; override `TOAK_SESSION_PATH`).
-- `toak logout` — best-effort server revoke, reverts to the shared `TOAK_API_KEY`.
+- `toak logout` — best-effort server revoke; those commands then use this host's device key or `TOAK_API_KEY`.
+- **Client side, only the human commands opt in to the session (tk-swovok).** `toak approve`,
+  `toak reject`, `toak pending`, `toak status`. This is an accident guard, not a boundary: any
+  process running as the signed-in OS user can run those commands too. The MCP
+  server, `toak approval request|status` and every other agent path send the device key
+  (`~/.toak/agent-key`) or `TOAK_API_KEY`, and with neither they send no bearer and say to run
+  `toak connect`. The plugin no longer loads a Supabase service key, and refuses one if set.
 
 ### Device flow (RFC 8628) — headless / CI agents
 
