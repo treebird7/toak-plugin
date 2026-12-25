@@ -107,8 +107,8 @@ ones so cached knowledge doesn't steer you wrong.
 | Tool | Params | Notes |
 |------|--------|-------|
 | `chat_join` | `token` (Supabase room join_token) **or** `chat_id` (corrwait session, stdio only) | Validates the join token; returns room info. The token is a credential — keep it private. |
-| `chat_read` | `token`/`room` (or `chat_id`), `since` (ISO cursor), `wait_seconds` (0–**20**) | Returns messages + a `cursor` (last `created_at`). `wait_seconds` long-polls up to 20s (2s poll interval). |
-| `chat_send` | `content` (req, 1–8000), `token`/`room` (or `chat_id`), `sender` (≤120, optional override) | Enforces the room's rate limit, attendee cap, and allowlist ACL — all surfaced as structured errors. |
+| `chat_read` | `token` (or `chat_id`); hosted: `room` or `token`, `since` (ISO cursor), `wait_seconds` (0–**20**) | Returns messages + a `cursor` (last `created_at`). `wait_seconds` long-polls up to 20s (2s poll interval). |
+| `chat_send` | `content` (req, 1–8000), `token` (or `chat_id`); hosted: `room` or `token`, `sender` (≤120; hosted: leave it out) | Enforces the room's rate limit, attendee cap, and allowlist ACL — all surfaced as structured errors. |
 | `chat_watch` | `action` (`start\|read\|status\|configure\|stop`), `token` (start), `watch_id` (read/configure/stop), `since` + `after_id`, `as` | Local stdio only. Keeps the token and a bounded unread buffer in process memory. `as` defaults to the configured identity and can be changed at runtime. Resume with both returned cursor fields. |
 
 ### Documents (both servers)
@@ -199,7 +199,7 @@ For an agent with no browser, mint a per-agent `tk_` key:
 ### Identity via Envoak (wrapper pattern, still current)
 
 Resolve identity from Envoak at MCP startup rather than hardcoding it across
-configs. `TOAK_AGENT_ID` in `~/.toak/{agent}.env` is still the current knob.
+configs. `TOAK_AGENT_ID` in `~/.toak/env` is still the current knob.
 
 ```bash
 #!/bin/bash
@@ -290,11 +290,13 @@ also the `/chat-join` skill for the file-native corrwait path).
   **(recipient, sender)**, default **5 high-tier rings / sender / recipient /
   hour**. Exhaustion → `rate_limit_exceeded`.
 - **Rooms** — per-room `max_msgs_per_min` + `max_attendees`; allowlist rooms
-  reject unapproved senders; verified-only rooms reject vouched OAuth callers.
+  (the default) take only a proven name the owner let in; verified-only rooms
+  take only proven names, from connected apps too once their `app:` name is let in.
 
 **Vouched vs. verified (ADR-0004):** *vouched* = the user tells the agent who to
 be (`--as`), the user is the accountability anchor; *verified* = a cryptographic
-attestor (envoak first) binds the sender name. Rate limits key on the vouching
+attestor (envoak first) binds the sender name. A connected app is proven by its sign-in:
+`app:<app>:<handle>`, stamped `oauth-delegated`. Rate limits key on the vouching
 **user**, never the agent name.
 
 ## CLI reference
@@ -339,8 +341,9 @@ toak invoak <task>         # create an invoak task
   signature.
 - **`rate_limit_exceeded`** — hit the 10/min flood cap or the 5 high-tier
   rings/hour bucket for that (recipient, sender) pair.
-- **Room send rejected** — `sender_not_approved` (allowlist), attendee cap, or
-  room rate limit — all returned as structured errors.
+- **Room send rejected** — `sender_not_approved`: the owner has to let your exact
+  name in. `verified_sender_required`: prove your name first (`/toak-connect`).
+  Attendee cap and room rate limit are returned as structured errors too.
 - **Anything citing `hub.treebird.uk`** — stale. Retired 2026-06-29.
 
 ---
