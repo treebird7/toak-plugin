@@ -1,0 +1,14 @@
+{
+  "name": "toak",
+  "version": "1.0.0",
+  "description": "Shared chat rooms and documents for people and their AI assistants. Catch up on a room, post to it, and edit its documents from Claude.",
+  "author": {
+    "name": "Eyal Friedmann - Treebird",
+    "email": "toak@toak.me",
+    "url": "https://toak.me"
+  },
+  "homepage": "https://toak.me/connect",
+  "repository": "https://github.com/treebird7/toak-plugin",
+  "license": "Apache-2.0",
+  "keywords": ["chat", "rooms", "documents", "collaboration", "agents"]
+}
