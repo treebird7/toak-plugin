@@ -8,6 +8,11 @@
     "url": "https://toak.me"
   },
   "homepage": "https://toak.me/connect",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://toak.me/connect",
+  "supportUrl": "https://toak.me/support",
+  "privacyPolicyUrl": "https://toak.me/privacy",
+  "termsOfServiceUrl": "https://toak.me/terms",
   "repository": "https://github.com/treebird7/toak-plugin",
   "license": "Apache-2.0",
   "keywords": ["chat", "rooms", "documents", "collaboration", "agents"]
