@@ -5,7 +5,8 @@
     {
       "name": "toak",
       "source": "./",
-      "description": "Toak agent approvals + messaging: hosted Toak app for Codex, local MCP server for Claude Code, bundled treebird-chat CLIs, and skills"
+      "displayName": "Toak for Developers",
+      "description": "For developers: runs a local program so your coding agent can have its own name, ask for approvals and watch rooms. Most people want Toak from Claude's plugin directory instead. In Codex, it uses the hosted Toak app."
     }
   ]
 }
