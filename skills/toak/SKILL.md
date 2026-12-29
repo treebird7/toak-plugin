@@ -182,7 +182,7 @@ No credential resolves → `503` (fails closed).
   `toak reject`, `toak pending`, `toak status`. This is an accident guard, not a boundary: any
   process running as the signed-in OS user can run those commands too. The MCP
   server, `toak approval request|status` and every other agent path send the device key
-  (`~/.toak/agent-key`) or `TOAK_API_KEY`, and with neither they send no bearer and say to run
+  (`~/.toak/agent-keys/<name>`) or `TOAK_API_KEY`, and with neither they send no bearer and say to run
   `toak connect`. The plugin no longer loads a Supabase service key, and refuses one if set.
 
 ### Device flow (RFC 8628) — headless / CI agents
