@@ -90,8 +90,8 @@ ones so cached knowledge doesn't steer you wrong.
 
 | Tool | Params | Notes |
 |------|--------|-------|
-| `request_approval` | `action` (req), `context` (req), `urgency` `low\|normal\|high` (default `normal`), `timeout_minutes` (default 60), `options` (default `["approve","reject"]`) | Blocks until a human decides. Note it's **`context`** not `reason`, and **`urgency`** not `risk_level`. Only `status: "approved"` is an approval (receipt verified against `TOAK_APPROVAL_PUBKEY_FILE`); `"unverified"` means answered without a valid receipt — do **not** proceed. |
-| `check_approval_status` | `request_id` (req) | Poll a pending request. |
+| `request_approval` | `action` (req), `context` (req), `urgency` `low\|normal\|high` (default `normal`), `timeout_minutes` (default 60), `options` (default `["approve","reject"]`) | Blocks until a human decides or writes back. `status: "pending"` with a `feedback` field is an unsigned note, **not** an approval: take it into account, but it approves nothing. Look for the answer with `check_approval_status`. Note it's **`context`** not `reason`, and **`urgency`** not `risk_level`. Only `status: "approved"` is an approval (receipt verified against `TOAK_APPROVAL_PUBKEY_FILE`); `"unverified"` means answered without a valid receipt — do **not** proceed. |
+| `check_approval_status` | `request_id` (req) | Poll a pending request. Shows `feedback` if a person wrote back without deciding. |
 | `list_pending_approvals` | none | Requests awaiting a decision. |
 
 ### Messages protocol (FROZEN)
@@ -229,7 +229,7 @@ request_approval
   action: "Delete production database backup"
   context: "Cleaning up backups older than 90 days"
   urgency: "high"
-→ notifies the human; blocks until approve/reject or timeout_minutes
+→ notifies the human; blocks until approve/reject, feedback or timeout_minutes
 ```
 
 Gate: deleting unrecoverable data, publishing packages, prod config/migrations,
