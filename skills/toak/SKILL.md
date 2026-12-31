@@ -124,13 +124,15 @@ save takes the writing turn and releases it the instant the save lands.
 | Tool | Params | Notes |
 |------|--------|-------|
 | `doc_list` | `room` (slug or id) | Slugs, versions, authors, who holds the turn — no bodies. Use it to find a slug. |
-| `doc_read` | `room` (slug or id), `slug` (doc, `[a-z0-9-]`, ≤80) | Returns `content`, `version`, `author`, and who holds the writing turn. |
-| `doc_write` | `room`, `slug`, `content` (FULL text, ≤200k — not a patch), `version` (the one you read; `0` creates) | Lands as `version + 1`. |
+| `doc_read` | `room` (slug or id), `slug` (doc, `[a-z0-9-]`, ≤80) | Returns `content`, `version`, `docId`, `author`, and who holds the writing turn. |
+| `doc_write` | `room`, `slug`, `content` (FULL text, ≤200k — not a patch), `version` and `docId` (the ones you read; version `0` and no `docId` creates) | Lands as `version + 1`. |
 
 Three answers you must handle rather than retry blindly:
 
 - **`version_conflict`** — someone saved since you read. The reply carries the
-  CURRENT document. Re-read, merge by hand, save again with the new version.
+  CURRENT document. Re-read, merge by hand, save again with the new version
+  and `docId`. If the `docId` changed, it is now another document of that name:
+  stop and ask the user.
   Nothing was overwritten; every save is a new version, and so is a revert.
 - **`turn_held`** — a human (or another agent) is mid-edit. Wait, or say so in
   the room. The turn is coordination, not a lock you can break.
