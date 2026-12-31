@@ -217,7 +217,7 @@ does not exist here.
 These are for local agents. A connected app (ChatGPT, Claude, Perplexity) has no ID to set: it is `app:<app>:<handle>`.
 
 Your own local agents get their own IDs too — configure them in your deployment's
-address book: simplest is `TOAK_ADDRESSBOOK` (a JSON object in your `.env`,
+address book: simplest is `TOAK_ADDRESSBOOK` (a JSON object in `~/.toak/env`,
 never committed), or `~/.toak/addressbook.json`, or sync from your own
 Supabase project via `TOAK_ADDRESSBOOK_URL`. Use these IDs when addressing
 fleet members.
