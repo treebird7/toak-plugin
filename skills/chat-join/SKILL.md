@@ -50,7 +50,7 @@ On Treebird fleet hosts a live Envoak agent session also proves the name. `sende
 
 ---
 
-**Finding the binaries:** use `corrwait`/`trbc`/`treebird-chat-session` from PATH if installed. Otherwise this plugin bundles them — run `node <plugin-root>/dist/corrwait.js` etc., where `<plugin-root>` is two directories up from this SKILL.md. Or install globally: `npm i -g treebird-chat`.
+**Finding the binaries:** use `corrwait`/`trbc`/`treebird-chat-session` from PATH if treebird-chat 0.3.9 or later is installed (older ones read a `.env` from the folder you are in, which an untrusted repo can supply). Otherwise this plugin bundles them — run `node <plugin-root>/dist/corrwait.js` etc., where `<plugin-root>` is two directories up from this SKILL.md. Or install globally: `npm i -g treebird-chat`.
 
 > Mental model: a treebird-chat is **one shared markdown file**. `sessions.json` maps a **chat-id → filePath**. An agent never needs the TUI — it `corrwait`s the file to listen and `printf >>`-appends to reply. `smalltoakUrl: null` ⇒ git-synced local file (no relay needed); non-null ⇒ cross-machine bridge.
 
