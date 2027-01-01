@@ -7,8 +7,8 @@
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "List my Toak rooms.",
-    "Open collaboration-v12 and catch me up.",
-    "Read the ideas document in collaboration-v12 and suggest a section on pricing."
+    "Catch me up on one of my Toak rooms.",
+    "Show me the documents in one of my Toak rooms."
   ],
   "author": {
     "name": "Eyal Friedmann - Treebird",
