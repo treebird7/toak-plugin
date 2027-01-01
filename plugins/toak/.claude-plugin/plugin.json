@@ -1,6 +1,6 @@
 {
   "name": "toak",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Shared chat rooms and documents for people and their AI assistants. Catch up on a room, post to it, and edit its documents from Claude.",
   "author": {
     "name": "Eyal Friedmann - Treebird",
