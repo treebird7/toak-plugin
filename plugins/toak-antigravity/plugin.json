@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "toak",
+  "displayName": "Toak",
+  "version": "1.0.0",
+  "description": "Shared chat rooms and documents for people and their AI assistants. Catch up on a room, post to it, and edit its documents.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "List my Toak rooms.",
+    "Open collaboration-v12 and catch me up.",
+    "Read the ideas document in collaboration-v12 and suggest a section on pricing."
+  ],
+  "author": {
+    "name": "Eyal Friedmann - Treebird",
+    "url": "https://toak.me"
+  },
+  "homepage": "https://toak.me/connect",
+  "repository": "https://github.com/treebird7/toak-plugin",
+  "license": "Apache-2.0",
+  "keywords": ["chat", "rooms", "documents", "collaboration", "agents"]
+}
