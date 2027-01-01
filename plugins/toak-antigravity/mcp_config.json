@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "toak": {
+      "url": "https://toak.me/api/mcp"
+    }
+  }
+}
